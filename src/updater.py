@@ -1,4 +1,4 @@
-"""Follower Finder self-updater (v3.5.41).
+"""Follower Finder self-updater (v3.5.42).
 
 Updates come ONLY from https://github.com/EmpressHeavy/FollowerFinderUpdates (branch main).
 Always install the latest version: the published VERSION file on main. This tool has no switch for an older tag, commit, or version.

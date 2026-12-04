@@ -14,7 +14,7 @@ Save it with the interests (brain.db `fact`, subject `owner_preferences`, predic
 Daily review: pass `preferences.get_allow_reply_heavy(user_key)` to `verified_deep_dive.deep_dive(...,
 allow_reply_heavy=...)` and to `recheck_queue.process_due(...)`.
 
-Monthly settings check-in: the settings summary also covers this preference. Pass
+Monthly settings check-in: ask the unfollow-back opt-in card first, for every owner (`unfollow_back.MONTHLY_OPT_IN_CARD`). The prompt is "Want to review the accounts you followed that haven't followed you back?" **Yes, review them** runs the review. **No, skip this month** records a skip for this month in that owner's log only and does not run it. Either way, continue with the settings summary. The settings summary also covers this preference. Pass
 `allow_reply_heavy=preferences.get_allow_reply_heavy(user_key)` to `build_monthly_settings_card.build()`. That adds the
 line "Reply-heavy accounts ...: INCLUDED / scored down (default)" under 6-7. If the owner taps it, show the same yes/no
 card again, save the answer and push the backup.

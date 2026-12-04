@@ -61,7 +61,12 @@ def routine_specs(sched: dict | None, time_zone: str | None, *, home: str = "~/f
     return [
         {**rev, "name": REVIEW_ROUTINE, "can_turn_off": True},
         {"name": MONTHLY_ROUTINE, "cron": MONTHLY_CRON, "time_zone": tz, "can_turn_off": True,
-         "does": ["unfollow_back.run_monthly", "build_monthly_settings_card.build (settings, review schedule, "
+         "does": ["ask unfollow_back.MONTHLY_OPT_IN_CARD first (single select, every owner) and record the answer "
+                  "with unfollow_back.record_monthly_opt_in",
+                  "Yes, review them: that call runs unfollow_back.run_monthly",
+                  "No, skip this month: append-only skip for this month in this owner's log, do not run the review, "
+                  "then continue the settings check-in",
+                  "build_monthly_settings_card.build (settings, review schedule, "
                   "daily limits, backup status, Hive Mind status)", "re-create the weekly update check if missing"]},
         {"name": UPDATE_ROUTINE, "cron": UPDATE_CRON, "time_zone": tz, "can_turn_off": False,
          "command": update_command(home), "on_result": "setup_flow.update_message"},
