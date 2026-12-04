@@ -20,6 +20,7 @@ With Hive Mind turned on, the bot shares a cleaned-up, anonymized copy of these 
 - Yes: `hive on --bot <code>`, then create a weekly routine that runs `hive auto`. Anything else (no, not now, silence): leave it off and don't ask again until the monthly settings check.
 
 ## Monthly settings reminder (add to the monthly settings check)
+The monthly check-in asks the unfollow-back opt-in card first (see the getting-started skill: "Want to review the accounts you followed that haven't followed you back?"). Yes reviews those accounts. No skips that review for this month. Either answer, then this reminder goes with the rest of the settings check.
 - If `hive status` shows enabled=1: "Hive Mind: you're opted IN. It never saves your personal information, only anonymized lessons about what worked and what didn't, so future versions get smarter and more efficient. About once a week I send those lessons on my own; you can ask to see what was shared anytime. Want to keep it on, or switch it off?"
 - If enabled=0: "Hive Mind: you're opted OUT, so nothing is shared. It never saves your personal information, only anonymized lessons about what worked and what didn't, so future versions get smarter and more efficient. Want to switch it on? (yes / keep off)"
 - Act only on a clear answer: `hive on --bot <code>` or `hive off` (and remove the weekly routine). No answer means no change.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.5.42
+- The monthly check-in now asks one question first, for every owner: "Want to review the accounts you followed that haven't followed you back?" with **Yes, review them** and **No, skip this month** (single select, nothing pre-selected). Yes runs the unfollow-back review exactly as before. No does not run it, writes one append-only `MONTHLY_REVIEW_SKIPPED` note for that month in your own log, and the rest of the settings check-in continues. One person's answer never changes anyone else's review.
+- Tests: `tests/test_monthly_unfollow_opt_in.py`. Docs: `SKILL.md`, `docs/getting_started_daily_review.md`, `docs/onboarding_preferences.md`, `docs/skills/hive-mind.md`.
+- No change to follow or unfollow pacing, free-for-everyone, or the optional tip.
+- Installs and updates still always take the latest VERSION on main, with no older-version menu.
+
 ## v3.5.41
 - Optional tip. After 10 completed scans or sessions, and never during first-run setup, Follower Finder may ask: "Wow you seem to be using Follower Finder a lot lately! Would you mind sending my creator a tip? 🪙" It shows a QR code that is already in the app (assets/tip-qr-stripe.png, the Stripe link) plus clickable links for Stripe, Cash App, Venmo, and X Money (@HeavyMetalShip). Buttons: Maybe later, and Remind me monthly. Maybe later keeps the current cadence (at most once every 7 days until it changes). Remind me monthly, or dismissing the prompt, switches that to at most once every 30 days. There is no forever off. The prompt never blocks or delays a scan, suggestion, follow, or anything else. Follower Finder stays free.
 - The QR ships in assets/, and updates copy assets/ with the app, so the bot does not download or generate it.

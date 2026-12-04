@@ -205,7 +205,7 @@ class TipFilesAndSkill(unittest.TestCase):
             self.assertEqual(decoded.strip(), tip.STRIPE_URL)
 
     def test_skill_version_and_latest_only_updater(self):
-        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "v3.5.41")
+        self.assertEqual((ROOT / "VERSION").read_text(encoding="utf-8").strip(), "v3.5.42")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("## v3.5.41", changelog)
         self.assertIn(PROMPT, changelog)

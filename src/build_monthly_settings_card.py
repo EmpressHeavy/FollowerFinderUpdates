@@ -10,6 +10,7 @@ preference (reply-heavy accounts included / scored down, default) under 6-7; tap
 v3.3.0: a companion line shows the optional memory backup (on/off + private repo; default off), under 6-7.
 v3.5.32: limits_cfg adds 'daily_limits' (no limit by default; optional owner limit).
 v3.5.28: 'unfollow_back_check' says the unfollow-back check (unfollow_back.run_monthly) runs with this check-in.
+v3.5.42: that check waits for a Yes on unfollow_back.MONTHLY_OPT_IN_CARD. No skips this month and the settings review still runs.
 The card stays at 6 options: when setting 8 exists, it folds into the '6-8' button.
 """
 from __future__ import annotations
@@ -32,8 +33,9 @@ INTRO = ("Hey, this is Follower Finder. This is your monthly review of your curr
 INSTRUCTION = ("Tap the settings you want to change, or reply with numbers like 'all except 3'. "
                "Untapped settings stay as-is. Hit done when you're finished.")
 KEEP_ALL = "Keep everything as-is"
-UNFOLLOW_BACK_LINE = ("Unfollow-back check: runs with this check-in. I'll show anyone you follow through Follower Finder "
-                      "who stopped following you, and you pick who to unfollow (v3.5.28, unfollow_back.run_monthly).")
+UNFOLLOW_BACK_LINE = ("Unfollow-back check: I ask first if you want to review accounts you followed that haven't followed "
+                      "you back. Yes runs the review and you pick who to unfollow (unfollow_back.run_monthly). "
+                      "No skips it for this month.")
 MAX_OPTIONS = 6
 
 

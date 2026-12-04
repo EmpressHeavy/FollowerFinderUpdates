@@ -103,7 +103,17 @@ back (you follow each other). X gives no follow date for those, so their `follow
 Every event goes to the append-only `unfollow_back_log` table. Data is per owner (test bots use their own
 `~/follower_finder_test*/` data roots).
 
-**Monthly check (28th, with the monthly check-in; `unfollow_back.run_monthly`, or `recheck()` any time).** The bot reads
+**Ask first (every owner, every month).** Before the review, show one single-select card, nothing pre-ticked:
+`unfollow_back.MONTHLY_OPT_IN_CARD`.
+
+> Want to review the accounts you followed that haven't followed you back?
+
+- **Yes, review them.** `unfollow_back.record_monthly_opt_in` runs `run_monthly` as described below. Do not call `run_monthly` a second time.
+- **No, skip this month.** Do not run the review and do not read the follower list for it. The same call records an append-only skip for that month in this owner's log only. Then the monthly settings check-in continues.
+
+One owner's answer never changes another owner's review. `recheck()` still runs when the owner asks for a check outside this monthly question.
+
+**Monthly check (28th, with the monthly check-in, only after Yes).** The bot reads
 your full follower list with the X plugin's `get_users_me_followers` (paged to the end). The plugin has no per-account
 "follows you" or relationship tool, so the full list is what it checks against. `get_users_me_following` shows whether
 you still follow them. If the list can't be read completely, the browser checks each profile for the "Follows you"

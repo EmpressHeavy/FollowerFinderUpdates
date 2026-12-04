@@ -5,8 +5,12 @@
    time, seed_from_mutuals() also adds verified followers the owner already follows back (they follow each other),
    from the same get_users_me_followers / get_users_me_following data the daily review reads. Seeded rows have no
    follow date (X gives none), so followed_at stays NULL and shows as "Not available"; nothing is invented.
-2. Monthly recheck (monthly check-in on the 28th, run_monthly(); or recheck() directly). Does each tracked account still
-   follow the owner? Source: the user-X plugin's get_users_me_followers, paged to the END (no cap). The plugin has no
+2. Monthly recheck (monthly check-in on the 28th). The check-in asks MONTHLY_OPT_IN_CARD first, for every owner
+   (single select, nothing pre-ticked). record_monthly_opt_in() on "Yes, review them" calls run_monthly(); on
+   "No, skip this month" it appends MONTHLY_REVIEW_SKIPPED for that month in this owner's log and does not recheck.
+   run_monthly() itself is unchanged. recheck() still runs whenever it is called directly. The recheck asks whether each
+   tracked account still follows the owner. Source: the user-X plugin's get_users_me_followers, paged to the END (no cap).
+   The plugin has no
    per-account relationship / "follows you" tool (checked v3.5.28: only get_users_me_followers / _following and list
    tools), so the complete follower list is the check. get_users_me_following tells whether the owner still follows them
    (if not, the row is closed as 'owner_unfollowed' and is not offered). If the follower list can't be read completely,
@@ -45,6 +49,21 @@ except ImportError:  # pragma: no cover
 NA = "Not available"
 CARD_SIZE = 5
 MONTHLY_DAY = 28
+MONTHLY_OPT_IN_YES = "Yes, review them"
+MONTHLY_OPT_IN_NO = "No, skip this month"
+MONTHLY_OPT_IN_PROMPT = "Want to review the accounts you followed that haven't followed you back?"
+# Same shape as preferences.LIMITS_CARD (question, choices, multi_select). options repeats those two labels
+# so a single-select card can read either key. Nothing is pre-selected.
+MONTHLY_OPT_IN_CARD = {
+    "id": "monthly_unfollow_back_opt_in",
+    "prompt": MONTHLY_OPT_IN_PROMPT,
+    "question": MONTHLY_OPT_IN_PROMPT,
+    "choices": [MONTHLY_OPT_IN_YES, MONTHLY_OPT_IN_NO],
+    "options": [MONTHLY_OPT_IN_YES, MONTHLY_OPT_IN_NO],
+    "multi_select": False,
+    "type": "single_select",
+}
+MONTHLY_SKIP_EVENT = "MONTHLY_REVIEW_SKIPPED"
 KEEP_ALL = "__keep_following_all__"
 KEEP_ALL_LABEL = "Keep following all"
 FLAG_MARK = "\u26a0\ufe0f"
@@ -263,6 +282,41 @@ def run_monthly(user_key: str, x, browser=None, *, now: dt.datetime | None = Non
     res["report"] = report_card(res)
     res["cards"] = choice_cards(res["unfollowed"], res["run_id"])
     return res
+
+
+def _month_key(now: dt.datetime) -> str:
+    return f"{now.year:04d}-{now.month:02d}"
+
+
+def monthly_opt_in_says_yes(answer: str) -> bool:
+    """True for 'Yes, review them' (or a plain yes). False for 'No, skip this month'. Anything else is not an answer."""
+    a = " ".join((answer or "").strip().split()).lower()
+    if a in (MONTHLY_OPT_IN_YES.lower(), "yes", "y"):
+        return True
+    if a in (MONTHLY_OPT_IN_NO.lower(), "no", "n"):
+        return False
+    raise ValueError("Pick one: 'Yes, review them' or 'No, skip this month'.")
+
+
+def record_monthly_opt_in(user_key: str, answer: str, x=None, browser=None, *, now: dt.datetime | None = None,
+                          force: bool = False, root=None) -> dict:
+    """Record this owner's answer to MONTHLY_OPT_IN_CARD.
+
+    Yes, review them: call run_monthly as today (same day check, same cards) and return that result under 'review'.
+    No, skip this month: append one MONTHLY_REVIEW_SKIPPED row for this calendar month in this owner's
+    unfollow_back_log only. Do not read followers and do not run the review.
+    """
+    now = now or dt.datetime.now()
+    yes = monthly_opt_in_says_yes(answer)
+    month = _month_key(now)
+    if not yes:
+        detail = {"month": month, "answer": MONTHLY_OPT_IN_NO}
+        mem.check_no_secret(detail)
+        with mem._Tx(user_key, root) as c:
+            _log(c, MONTHLY_SKIP_EVENT, run_id=f"ub-skip-{month}", detail=detail)
+        return {"opted_in": False, "skipped": True, "month": month, "review": None, "event": MONTHLY_SKIP_EVENT}
+    review = run_monthly(user_key, x, browser, now=now, force=force, root=root)
+    return {"opted_in": True, "skipped": False, "month": month, "review": review, "event": None}
 
 
 # ---------- 3. cards ----------
